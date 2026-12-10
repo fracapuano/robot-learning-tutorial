@@ -117,10 +117,10 @@ VAEs approximate the latent variable model presented in eq.~\ref{eq:BC-latent-va
 
 Given a dataset \( \mathcal D \) consisting of \( N \) i.i.d. observation-action pairs, the log-likelihood of all datapoints under \( \theta \) (in Bayesian terms, the \emph{evidence} \( p_\theta(\mathcal D)\)) can be written as:
 \begin{align}
-    \log p_\theta(\mathcal D) &= \log \sum_{i=0}^N p_\theta ((o,a)_i) \label{eq:evidence-definition-1}\\
-                              &= \log \sum_{i=0}^N \int_{\supp{Z}} p_\theta((o,a)_i \vert z) p(z) \label{eq:evidence-definition-2}\\
-                              &= \log \sum_{i=0}^N \int_{\supp{Z}} \frac{q_\theta(z \vert (o,a)_i)}{q_\theta(z \vert (o,a)_i)} \cdot p_\theta((o,a)_i \vert z) p(z) \label{eq:evidence-definition-3}\\
-                              &= \log \sum_{i=0}^N \mathbb E_{z \sim q_\theta(\bullet \vert (o,a)_i)} \left[ \frac{p(z)}{q_\theta(z \vert (o,a)_i)} \cdot p_\theta((o,a)_i \vert z) \right], \label{eq:evidence-definition}
+    \log p_\theta(\mathcal D) &= \log \prod_{i=1}^N p_\theta ((o,a)_i) = \sum_{i=1}^N \log p_\theta ((o,a)_i) \label{eq:evidence-definition-1}\\
+                              &= \sum_{i=1}^N \log \int_{\supp{Z}} p_\theta((o,a)_i \vert z) p(z) \, dz \label{eq:evidence-definition-2}\\
+                              &= \sum_{i=1}^N \log \int_{\supp{Z}} \frac{q_\theta(z \vert (o,a)_i)}{q_\theta(z \vert (o,a)_i)} \cdot p_\theta((o,a)_i \vert z) p(z) \, dz \label{eq:evidence-definition-3}\\
+                              &= \sum_{i=1}^N \log \mathbb E_{z \sim q_\theta(\bullet \vert (o,a)_i)} \left[ \frac{p(z)}{q_\theta(z \vert (o,a)_i)} \cdot p_\theta((o,a)_i \vert z) \right], \label{eq:evidence-definition}
 \end{align}
 where we used eq.~\ref{eq:BC-latent-variable} in eq.~\ref{eq:evidence-definition-1}, multiplied by \(1 = \frac{q_\theta(z \vert (o,a)_i)}{q_\theta(z \vert (o,a)_i)} \) in eq.~\ref{eq:evidence-definition-2}, and used the definition of expected value in eq.~\ref{eq:evidence-definition}.
 
@@ -131,11 +131,11 @@ In their seminal work on Variational Auto-Encoders (VAEs),~\citet{kingma2013auto
 
 In particular, the lower bound on eq.~\ref{eq:evidence-definition} (Evidence LOwer Bound, \emph{ELBO}) can be derived from eq.~\ref{eq:evidence-definition} applying Jensen's inequality---\(\log \mathbb{E}[\bullet] \geq \mathbb{E} [\log (\bullet)] \)---yielding:
 \begin{align}
-    \log p_\theta(\mathcal D) &\geq \sum_{i=0}^{N} \left(
+    \log p_\theta(\mathcal D) &\geq \sum_{i=1}^{N} \left(
             \mathbb{E}_{z \sim q_\theta(\bullet \vert (o,a)_i)} \big[ \log p_\theta((o,a)_i \vert z) \big]
             + \mathbb{E}_{z \sim q_\theta(\bullet \vert (o,a)_i)} \left[ \log \left( \frac{p(z)}{q_\theta(z \vert (o,a)_i)} \right) \right]
         \right) \\
-        &= \sum_{i=0}^{N} \left(
+        &= \sum_{i=1}^{N} \left(
             \mathbb{E}_{z \sim q_\theta(\bullet \vert (o,a)_i)} \big[ \log p_\theta((o,a)_i \vert z) \big]
         - \DKL \big[ q_\theta(z \vert (o,a)_i) \Vert p(z) \big]
         \right) \label{eq:ELBO-intractable}
@@ -143,7 +143,7 @@ In particular, the lower bound on eq.~\ref{eq:evidence-definition} (Evidence LOw
 
 The true, generally intractable, posterior \( q_\theta (z \vert o,a) \) prevents computing both the expectation and KL divergence terms in eq.~\ref{eq:ELBO-intractable}, and therefore~\citet{kingma2013auto} propose deriving the ELBO using an \emph{approximate} posterior \( q_\phi(z \vert o,a) \), resulting in the final, tractable, ELBO objective,
 \begin{align}
-\text{ELBO}_{\mathcal D}(\theta, \phi) = \sum_{i=0}^{N} \left(
+\text{ELBO}_{\mathcal D}(\theta, \phi) = \sum_{i=1}^{N} \left(
             \mathbb{E}_{z \sim q_\phi(\bullet \vert (o,a)_i)} \big[ \log p_\theta((o,a)_i \vert z) \big]
         - \DKL \big[ q_\phi(z \vert (o,a)_i) \Vert p(z) \big]
         \right)
